@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yappyverse Radio — Private Home AI DJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #101010;
+      --bg-stage: #18191d;
+      --bg-card: #171717;
+      --bg-input: #101010;
+      --bg-btn: #212121;
+      --bg-pill: #242424;
+      --bg-pill-hover: #2d2d2d;
+      --bg-chip: #202020;
+
+      --border-frame: #222222;
+      --border-card: #262626;
+      --border-input: #303030;
+      --border-btn: #363636;
+      --border-rule: #2a2a2a;
+      --border-hairline: #242424;
+
+      --ink-primary: #f7f7f7;
+      --ink-white: #ffffff;
+      --ink-muted: #aaaaaa;
+      --ink-secondary: #999999;
+      --ink-dim: #888888;
+      --ink-subtle: #777777;
+      --ink-faint: #555555;
+
+      --crimson: #C41A1A;
+      --crimson-glow: rgba(196, 26, 26, 0.35);
+      --shadow-card: 0 12px 24px rgba(8, 8, 8, 0.5);
+      --shadow-frame: 0 20px 40px rgba(0, 0, 0, 0.55);
+
+      --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-display: "Archivo Black", sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #f4f3ef;
+      --bg-stage: #e6e4de;
+      --bg-card: #ffffff;
+      --bg-input: #f9f8f6;
+      --bg-btn: #f0efe9;
+      --bg-pill: #eae8e1;
+      --bg-pill-hover: #dfddd4;
+      --bg-chip: #efede7;
+
+      --border-frame: #dcd9d0;
+      --border-card: #e2dfd7;
+      --border-input: #d2cfc5;
+      --border-btn: #cfccc2;
+      --border-rule: #e5e2da;
+      --border-hairline: #e0ddd5;
+
+      --ink-primary: #141414;
+      --ink-white: #141414;
+      --ink-muted: #4a4a4a;
+      --ink-secondary: #5c5c5c;
+      --ink-dim: #6e6e6e;
+      --ink-subtle: #7a7a7a;
+      --ink-faint: #9a9a9a;
+
+      --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.06);
+      --shadow-frame: 0 16px 36px rgba(0, 0, 0, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-weight: 300;
+      line-height: 1.4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 38px;
+      width: 100%;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      flex-direction: column;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 20px;
+      letter-spacing: -0.8px;
+      color: var(--ink-white);
+      transform: rotate(-5deg);
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .on-air {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 400;
+      color: var(--ink-dim);
+    }
+
+    .on-air-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson-glow);
+      animation: pulse-dot 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.92); }
+    }
+
+    .private-tag {
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 300;
+      color: var(--ink-dim);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-pill-hover);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Main Player Column */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 962px;
+      margin: 12px auto 40px;
+      padding: 0 24px;
+    }
+
+    .player-frame {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-frame);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-frame);
+    }
+
+    /* Video Stage */
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-stage);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .video-stage iframe { border: 0; }
+
+    .video-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease, filter 0.3s ease;
+    }
+
+    .video-stage.is-playing img {
+      transform: scale(1.02);
+    }
+
+    .stage-overlay-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: rgba(16, 16, 16, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .video-stage.is-playing .stage-overlay-btn {
+      opacity: 0;
+    }
+
+    .video-stage:hover .stage-overlay-btn {
+      opacity: 1;
+    }
+
+    .stage-overlay-btn:hover {
+      background-color: var(--crimson);
+      border-color: var(--crimson);
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    /* Track Bar */
+    .track-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 14px 16px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .track-now-label,
+    .track-next-label {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 300;
+      color: var(--ink-subtle);
+      margin-bottom: 2px;
+    }
+
+    .track-now-title,
+    .track-next-title {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--ink-primary);
+    }
+
+    .track-next {
+      text-align: right;
+    }
+
+    /* Transport Row */
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 14px 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .transport-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .transport-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-white);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .transport-btn:hover {
+      background-color: var(--bg-pill-hover);
+    }
+
+    .transport-btn:active {
+      transform: translateY(1px);
+    }
+
+    .transport-btn.play-pause {
+      width: 40px;
+      height: 40px;
+    }
+
+    .transport-btn.is-active {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      box-shadow: 0 0 14px var(--crimson-glow);
+    }
+
+    .transport-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-muted);
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 96px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-btn);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-white);
+      border: 1px solid var(--border-btn);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-height: 330px;
+    }
+
+    .card-title {
+      font-size: 22px;
+      line-height: 26px;
+      font-weight: 400;
+      letter-spacing: -0.7px;
+      color: var(--ink-primary);
+    }
+
+    /* Talk to the DJ */
+    .talk-log {
+      margin-top: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-user {
+      font-size: 13px;
+      line-height: 19px;
+      font-weight: 300;
+      color: var(--ink-faint);
+    }
+
+    .log-dj {
+      font-size: 13px;
+      line-height: 19px;
+      font-weight: 300;
+      color: var(--ink-primary);
+    }
+
+    .talk-input-wrap {
+      margin-top: 18px;
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .talk-input {
+      flex: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 19px;
+      font-weight: 300;
+      color: var(--ink-primary);
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .talk-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .talk-input:focus {
+      border-color: var(--crimson);
+    }
+
+    .mic-btn {
+      width: 42px;
+      border-radius: 8px;
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mic-btn:hover {
+      background-color: var(--bg-pill-hover);
+    }
+
+    .mic-btn.is-listening {
+      background-color: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+
+    /* DJ Drops */
+    .drops-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drops-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 300;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      border-radius: 999px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--ink-muted);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-input:checked + .toggle-switch {
+      background-color: var(--crimson);
+      border-color: var(--crimson);
+    }
+
+    .toggle-input:checked + .toggle-switch::after {
+      transform: translateX(16px);
+      background-color: #ffffff;
+    }
+
+    .select-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--ink-primary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-box:focus {
+      border-color: var(--crimson);
+    }
+
+    .drops-list {
+      margin-top: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .drop-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drop-num {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      width: 16px;
+      flex-shrink: 0;
+    }
+
+    .drop-input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 300;
+      color: var(--ink-secondary);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .drop-input:hover,
+    .drop-input:focus {
+      background-color: var(--bg-input);
+      border-color: var(--border-input);
+      color: var(--ink-primary);
+    }
+
+    .add-drop-btn {
+      margin-top: 16px;
+      align-self: flex-start;
+      background-color: var(--bg-pill);
+      border: 1px solid var(--border-btn);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--ink-primary);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .add-drop-btn:hover {
+      background-color: var(--bg-pill-hover);
+    }
+
+    .add-drop-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Settings Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 380px;
+      height: 100vh;
+      background-color: var(--bg-card);
+      border-left: 1px solid var(--border-card);
+      padding: 28px 24px;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .settings-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink-primary);
+    }
+
+    .drawer-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-primary);
+    }
+
+    .drawer-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .drawer-input {
+      flex: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .drawer-input:focus {
+      border-color: var(--crimson);
+    }
+
+    .drawer-load-btn {
+      background-color: var(--ink-white);
+      color: var(--bg-canvas);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 400;
+      transition: opacity 0.15s ease;
+    }
+
+    [data-theme="light"] .drawer-load-btn {
+      background-color: #141414;
+      color: #ffffff;
+    }
+
+    .drawer-load-btn:hover {
+      opacity: 0.9;
+    }
+
+    .drawer-helper {
+      font-size: 12px;
+      line-height: 17px;
+      color: var(--ink-secondary);
+    }
+
+    .drawer-status {
+      font-size: 12px;
+      color: var(--crimson);
+      min-height: 16px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 20px 38px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 300;
+      color: var(--ink-subtle);
+    }
+
+    /* Responsive */
+    @media (max-width: 760px) {
+      .topbar {
+        padding: 14px 18px;
+      }
+
+      .private-tag {
+        display: none;
+      }
+
+      .main-wrap {
+        padding: 0 14px;
+        margin-top: 6px;
+      }
+
+      .player-frame {
+        padding: 12px;
+        border-radius: 16px;
+      }
+
+      .video-stage {
+        border-radius: 10px;
+      }
+
+      .track-bar {
+        padding: 16px 6px 12px;
+      }
+
+      .transport-row {
+        padding: 16px 6px 6px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 20px;
+        min-height: 280px;
+      }
+
+      .footer {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a href="#" class="wordmark" aria-label="Yappyverse Radio">
+      <span>YAPPYVERSE</span>
+      <span>RADIO</span>
+    </a>
+
+    <div class="topbar-right">
+      <div class="status-group">
+        <span class="on-air">
+          <span class="on-air-dot" aria-hidden="true"></span>
+          On air
+        </span>
+        <span class="private-tag">Private · home use</span>
+      </div>
+
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="settingsOpen" aria-label="Open playlist settings" title="Playlist settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Player -->
+  <main class="main-wrap">
+    <section class="player-frame" aria-label="Yappyverse Radio Player">
+      <!-- 16:9 YouTube Video Stage -->
+      <div class="video-stage" id="videoStage">
+        <img
+          src="poster.jpg"
+          data-img="0"
+          alt="Moody live performance still in a dim room against pale vertical slats"
+        >
+        <button type="button" class="stage-overlay-btn" id="stagePlayBtn" aria-label="Play or pause video">
+          <svg id="stagePlayIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Current & Up Next -->
+      <div class="track-bar">
+        <div>
+          <div class="track-now-label">Now playing</div>
+          <div class="track-now-title" id="nowPlayingTitle">Load your playlist to start</div>
+        </div>
+        <div class="track-next">
+          <div class="track-next-label">Up next</div>
+          <div class="track-next-title" id="upNextTitle">—</div>
+        </div>
+      </div>
+
+      <!-- Transport Controls -->
+      <div class="transport-row">
+        <div class="transport-left">
+          <button type="button" class="transport-btn" id="prevBtn" aria-label="Previous track">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="19 20 9 12 19 4 19 20"></polygon>
+              <line x1="5" y1="19" x2="5" y2="5"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="transport-btn play-pause" id="playPauseBtn" aria-label="Play">
+            <svg id="transportPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+          </button>
+
+          <button type="button" class="transport-btn" id="nextBtn" aria-label="Next track">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="transport-btn is-active" id="shuffleBtn" aria-label="Toggle shuffle" aria-pressed="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="transport-right">
+          <div class="volume-control">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="78" aria-label="Volume">
+          </div>
+        </div>
+      </div>
+
+      <!-- Talk to the DJ & DJ Drops -->
+      <div class="card-grid">
+        <!-- Talk to the DJ -->
+        <section class="card" aria-labelledby="talkTitle">
+          <h2 class="card-title" id="talkTitle">Talk to the DJ</h2>
+
+          <div class="talk-log" id="talkLog" aria-live="polite">
+            <div class="log-user">You: Play something chill</div>
+            <div class="log-dj">DJ: You're locked into Yappyverse Radio. Next up…</div>
+          </div>
+
+          <form class="talk-input-wrap" id="talkForm">
+            <input
+              type="text"
+              class="talk-input"
+              id="talkInput"
+              placeholder="Try: next, shuffle, louder, play something chill, say Good morning Seattle"
+              aria-label="Talk to the DJ"
+            >
+            <button type="button" class="mic-btn" id="micBtn" aria-label="Voice command">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </button>
+          </form>
+        </section>
+
+        <!-- DJ Drops -->
+        <section class="card" aria-labelledby="dropsTitle">
+          <h2 class="card-title" id="dropsTitle">DJ drops</h2>
+
+          <div class="drops-controls">
+            <label class="toggle-label">
+              <input type="checkbox" class="toggle-input" id="dropsToggle" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Voice drops between songs</span>
+            </label>
+
+            <select class="select-box" id="dropsFreq" aria-label="Drop frequency">
+              <option value="every">Every song</option>
+              <option value="3">Every 3 songs</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+
+          <div class="drops-list" id="dropsList">
+            <div class="drop-item">
+              <span class="drop-num">1.</span>
+              <input type="text" class="drop-input" value="Nice one. Next up…" aria-label="Drop line 1">
+            </div>
+            <div class="drop-item">
+              <span class="drop-num">2.</span>
+              <input type="text" class="drop-input" value="Locked in. Coming up…" aria-label="Drop line 2">
+            </div>
+            <div class="drop-item">
+              <span class="drop-num">3.</span>
+              <input type="text" class="drop-input" value="Good pick. Playin' next…" aria-label="Drop line 3">
+            </div>
+          </div>
+
+          <button type="button" class="add-drop-btn" id="addDropBtn">+ Add a drop line</button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Playlist settings" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Settings</h2>
+      <button type="button" class="icon-btn" id="settingsClose" aria-label="Close settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-field">
+      <label class="drawer-label" for="playlistInput">Playlist link</label>
+      <div class="drawer-input-row">
+        <input type="url" class="drawer-input" id="playlistInput" placeholder="https://youtube.com/playlist?list=...">
+        <button type="button" class="drawer-load-btn" id="loadPlaylistBtn">Load</button>
+      </div>
+      <p class="drawer-helper">Paste a YouTube or YouTube Music playlist link</p>
+      <p class="drawer-status" id="playlistStatus" aria-live="polite"></p>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span class="footer-note">Plays through YouTube's official player. Nothing is downloaded.</span>
+    <span class="private-tag">Private · home use</span>
+  </footer>
+
+  <script>
+  {
+    const $ = (id) => document.getElementById(id);
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem("yr." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem("yr." + k, JSON.stringify(v)); } catch (e) {} }
+    };
+    const IDLE_TIP = "Try: next, shuffle, louder, play something chill, say Good morning Seattle";
+    const DEFAULT_DROPS = ["Nice one. Next up…", "Locked in. Coming up…", "Good pick. Playin' next…"];
+
+    let player = null, ready = false, isPlaying = false, isShuffle = store.get("shuffle", true);
+    let lastVideoId = null, songsSinceDrop = 0, ducking = false;
+    const titles = {};
+
+    const videoStage = $("videoStage"), stagePlayIcon = $("stagePlayIcon"), transportPlayIcon = $("transportPlayIcon");
+    const playPauseBtn = $("playPauseBtn"), shuffleBtn = $("shuffleBtn"), volumeSlider = $("volumeSlider");
+    const nowPlayingTitle = $("nowPlayingTitle"), upNextTitle = $("upNextTitle");
+    const talkForm = $("talkForm"), talkInput = $("talkInput"), talkLog = $("talkLog"), micBtn = $("micBtn");
+    const dropsList = $("dropsList"), dropsToggle = $("dropsToggle"), dropsFreq = $("dropsFreq");
+    const playlistInput = $("playlistInput"), playlistStatus = $("playlistStatus");
+
+    // ---------- theme ----------
+    const savedTheme = store.get("theme", null);
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    $("themeToggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next); store.set("theme", next);
+    });
+
+    // ---------- log + voice ----------
+    talkLog.innerHTML = "";
+    function log(cls, text) {
+      const d = document.createElement("div"); d.className = cls; d.textContent = text;
+      talkLog.appendChild(d); talkLog.scrollTop = talkLog.scrollHeight;
+    }
+    function speak(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.02; u.pitch = 0.9;
+      const vol = Number(volumeSlider.value);
+      if (player && ready) { ducking = true; player.setVolume(Math.round(vol * 0.25)); }
+      u.onend = u.onerror = () => { ducking = false; if (player && ready) player.setVolume(Number(volumeSlider.value)); };
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+    function dj(text, say = true) { log("log-dj", "DJ: " + text); if (say) speak(text); }
+
+    // ---------- drops ----------
+    function renderDrops(lines) {
+      dropsList.innerHTML = "";
+      lines.forEach((line, i) => {
+        const row = document.createElement("div"); row.className = "drop-item";
+        const n = document.createElement("span"); n.className = "drop-num"; n.textContent = (i + 1) + ".";
+        const inp = document.createElement("input"); inp.type = "text"; inp.className = "drop-input";
+        inp.value = line; inp.setAttribute("aria-label", "Drop line " + (i + 1));
+        inp.addEventListener("change", saveDrops);
+        row.append(n, inp); dropsList.appendChild(row);
+      });
+    }
+    function dropLines() { return [...dropsList.querySelectorAll(".drop-input")].map((i) => i.value.trim()).filter(Boolean); }
+    function saveDrops() { store.set("drops", dropLines()); }
+    renderDrops(store.get("drops", DEFAULT_DROPS));
+    dropsToggle.checked = store.get("dropsOn", true);
+    dropsFreq.value = store.get("dropsFreq", "every");
+    dropsToggle.addEventListener("change", () => store.set("dropsOn", dropsToggle.checked));
+    dropsFreq.addEventListener("change", () => store.set("dropsFreq", dropsFreq.value));
+    $("addDropBtn").addEventListener("click", () => {
+      const lines = dropLines(); lines.push("You're locked into Yappyverse Radio.");
+      renderDrops(lines); saveDrops();
+      const inputs = dropsList.querySelectorAll(".drop-input"); const last = inputs[inputs.length - 1];
+      last.focus(); last.select();
+    });
+    function maybeDrop(title) {
+      if (!dropsToggle.checked || dropsFreq.value === "off") return;
+      songsSinceDrop++;
+      const every = dropsFreq.value === "3" ? 3 : 1;
+      if (songsSinceDrop < every) return;
+      songsSinceDrop = 0;
+      const lines = dropLines(); if (!lines.length) return;
+      const line = lines[Math.floor(Math.random() * lines.length)];
+      dj(line.replace(/…$/, "") + " " + title + ".");
+    }
+
+    // ---------- titles ----------
+    async function fetchTitle(id) {
+      if (titles[id]) return titles[id];
+      try {
+        const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+        if (r.ok) { const j = await r.json(); titles[id] = j.title; return j.title; }
+      } catch (e) {}
+      return null;
+    }
+    async function refreshTitles() {
+      if (!player || !ready) return;
+      const data = player.getVideoData ? player.getVideoData() : null;
+      const list = player.getPlaylist() || [];
+      const idx = player.getPlaylistIndex();
+      if (data && data.video_id) titles[data.video_id] = data.title || titles[data.video_id];
+      const nowTitle = (data && data.title) || "Loading…";
+      nowPlayingTitle.textContent = nowTitle;
+      if (list.length && idx >= 0) {
+        if (isShuffle) { upNextTitle.textContent = "Shuffle pick"; }
+        else {
+          const nextId = list[(idx + 1) % list.length];
+          upNextTitle.textContent = "Track " + (((idx + 1) % list.length) + 1) + " of " + list.length;
+          const t = await fetchTitle(nextId); if (t) upNextTitle.textContent = t;
+        }
+      }
+      if (data && data.video_id && data.video_id !== lastVideoId) {
+        const first = lastVideoId === null; lastVideoId = data.video_id;
+        if (!first && isPlaying) maybeDrop(nowTitle);
+        if (first) dj("You're locked into Yappyverse Radio. Starting with " + nowTitle + ".", false);
+      }
+    }
+
+    // ---------- player ----------
+    function parsePlaylist(v) {
+      v = (v || "").trim(); if (!v) return null;
+      const m = v.match(/[?&]list=([A-Za-z0-9_-]+)/); if (m) return m[1];
+      if (/^[A-Za-z0-9_-]{12,}$/.test(v)) return v;
+      return null;
+    }
+    function setPlayingUI(p) {
+      isPlaying = p; videoStage.classList.toggle("is-playing", p);
+      playPauseBtn.setAttribute("aria-label", p ? "Pause" : "Play");
+      const svg = p ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>' : '<polygon points="6,4 20,12 6,20"></polygon>';
+      stagePlayIcon.innerHTML = svg; transportPlayIcon.innerHTML = svg;
+    }
+    function applyShuffleUI() { shuffleBtn.classList.toggle("is-active", isShuffle); shuffleBtn.setAttribute("aria-pressed", String(isShuffle)); }
+    applyShuffleUI();
+    volumeSlider.value = store.get("volume", 78);
+
+    function buildPlayer(listId) {
+      if (!window.YT || !YT.Player) { playlistStatus.textContent = "YouTube player is still loading. Try Load again in a second."; return; }
+      ready = false; lastVideoId = null;
+      if (player) { player.destroy(); player = null; }
+      let mount = $("ytMount");
+      if (!mount) { mount = document.createElement("div"); mount.id = "ytMount"; videoStage.prepend(mount); }
+      const poster = videoStage.querySelector("img"); if (poster) poster.style.display = "none";
+      player = new YT.Player("ytMount", {
+        width: "100%", height: "100%",
+        playerVars: { listType: "playlist", list: listId, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: () => {
+            ready = true; player.setVolume(Number(volumeSlider.value)); player.setShuffle(isShuffle);
+            const f = videoStage.querySelector("iframe"); if (f) { f.style.position = "absolute"; f.style.inset = "0"; f.style.width = "100%"; f.style.height = "100%"; }
+            playlistStatus.textContent = "Loaded. Press play.";
+            setTimeout(refreshTitles, 800);
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) { setPlayingUI(true); refreshTitles(); }
+            else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) setPlayingUI(false);
+          },
+          onError: (e) => { dj("That one won't play here (error " + e.data + "). Skipping.", false); setTimeout(() => player.nextVideo(), 600); }
+        }
+      });
+    }
+    const savedList = store.get("playlist", "");
+    if (savedList) playlistInput.value = savedList;
+    window.onYouTubeIframeAPIReady = () => {
+      const id = parsePlaylist(playlistInput.value);
+      if (id) buildPlayer(id); else { playlistStatus.textContent = "Paste your playlist link to start."; toggleDrawer(true); }
+    };
+
+    // ---------- commands (shared by buttons, text, voice and the agent bridge) ----------
+    function need() { if (!player || !ready) { dj("Load a playlist first. Settings, top right.", false); return false; } return true; }
+    function setVol(v) { v = Math.max(0, Math.min(100, Math.round(v))); volumeSlider.value = v; store.set("volume", v); if (player && ready && !ducking) player.setVolume(v); return v; }
+    function run(cmd, from = "you") {
+      const raw = (cmd || "").trim(); if (!raw) return;
+      const t = raw.toLowerCase();
+      log("log-user", (from === "agent" ? "Agent: " : "You: ") + raw);
+      if (t.startsWith("say ")) return dj(raw.slice(4).trim());
+      if (/\b(next|skip)\b/.test(t)) { if (need()) { player.nextVideo(); dj("Skipping ahead.", false); } return; }
+      if (/\b(back|previous|prev|last one)\b/.test(t)) { if (need()) { player.previousVideo(); dj("Running it back.", false); } return; }
+      if (/\b(pause|stop|hold up)\b/.test(t)) { if (need()) { player.pauseVideo(); dj("Paused.", false); } return; }
+      if (/\b(play|resume|go)\b/.test(t) && !/track/.test(t) && !/something/.test(t)) { if (need()) { player.playVideo(); } return; }
+      if (/shuffle/.test(t)) {
+        isShuffle = /\boff\b/.test(t) ? false : (/\bon\b/.test(t) ? true : !isShuffle);
+        store.set("shuffle", isShuffle); applyShuffleUI(); if (player && ready) player.setShuffle(isShuffle);
+        refreshTitles(); return dj(isShuffle ? "Shuffle on." : "Shuffle off.", false);
+      }
+      let m = t.match(/(?:track|song|number)\s*(\d+)/);
+      if (m) { if (need()) { const n = Number(m[1]) - 1; const len = (player.getPlaylist() || []).length; if (n >= 0 && n < len) { player.playVideoAt(n); dj("Track " + (n + 1) + ", coming up.", false); } else dj("There are " + len + " tracks.", false); } return; }
+      m = t.match(/volume\s*(\d+)/); if (m) return dj("Volume " + setVol(Number(m[1])) + ".", false);
+      if (/\b(louder|turn it up|up)\b/.test(t)) return dj("Turning it up to " + setVol(Number(volumeSlider.value) + 15) + ".", false);
+      if (/\b(quieter|lower|turn it down|down|softer)\b/.test(t)) return dj("Bringing it down to " + setVol(Number(volumeSlider.value) - 15) + ".", false);
+      if (/what('?s| is) (this|playing)|who is this|song is this/.test(t)) return dj("This is " + nowPlayingTitle.textContent + ".");
+      if (/chill|vibe|something/.test(t)) { if (need()) { isShuffle = true; applyShuffleUI(); player.setShuffle(true); player.nextVideo(); dj("Say less. Pulling something from the crates.", true); } return; }
+      dj("I can do next, back, pause, play, shuffle, louder, quieter, volume 40, track 7, what's playing, or say anything.", false);
+    }
+
+    // buttons
+    const toggle = () => { if (!need()) return; isPlaying ? player.pauseVideo() : player.playVideo(); };
+    $("stagePlayBtn").addEventListener("click", toggle);
+    playPauseBtn.addEventListener("click", toggle);
+    $("prevBtn").addEventListener("click", () => { if (need()) player.previousVideo(); });
+    $("nextBtn").addEventListener("click", () => { if (need()) player.nextVideo(); });
+    shuffleBtn.addEventListener("click", () => run("shuffle"));
+    volumeSlider.addEventListener("input", () => setVol(Number(volumeSlider.value)));
+    document.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, select, textarea")) return;
+      if (e.code === "Space") { e.preventDefault(); toggle(); }
+      if (e.key === "ArrowRight") $("nextBtn").click();
+      if (e.key === "ArrowLeft") $("prevBtn").click();
+    });
+
+    // text
+    talkForm.addEventListener("submit", (e) => { e.preventDefault(); run(talkInput.value); talkInput.value = ""; });
+
+    // voice
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    micBtn.addEventListener("click", () => {
+      if (!SR) { dj("Voice commands need Chrome or Edge. Typing works everywhere.", false); return; }
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = navigator.language || "en-US"; rec.interimResults = false;
+      micBtn.classList.add("is-listening"); talkInput.placeholder = "Listening…";
+      rec.onresult = (e) => run(e.results[0][0].transcript);
+      rec.onerror = (e) => { if (e.error !== "aborted") dj("Mic error: " + e.error + ".", false); };
+      rec.onend = () => { rec = null; micBtn.classList.remove("is-listening"); talkInput.placeholder = IDLE_TIP; };
+      try { rec.start(); } catch (e) { rec = null; micBtn.classList.remove("is-listening"); }
+    });
+
+    // settings drawer
+    const settingsDrawer = $("settingsDrawer"), drawerBackdrop = $("drawerBackdrop");
+    function toggleDrawer(open) { settingsDrawer.classList.toggle("is-open", open); drawerBackdrop.classList.toggle("is-open", open); settingsDrawer.setAttribute("aria-hidden", String(!open)); }
+    $("settingsOpen").addEventListener("click", () => toggleDrawer(true));
+    $("settingsClose").addEventListener("click", () => toggleDrawer(false));
+    drawerBackdrop.addEventListener("click", () => toggleDrawer(false));
+    $("loadPlaylistBtn").addEventListener("click", () => {
+      const id = parsePlaylist(playlistInput.value);
+      if (!id) { playlistStatus.textContent = "That doesn't look like a playlist link. It needs list=… in it."; return; }
+      store.set("playlist", playlistInput.value.trim());
+      playlistStatus.textContent = "Loading…"; buildPlayer(id); setTimeout(() => toggleDrawer(false), 900);
+    });
+
+    // agent bridge: when served by server.py, any agent can POST commands to /api/command
+    let bridge = false;
+    async function pollAgent() {
+      try {
+        const r = await fetch("api/next", { cache: "no-store" });
+        if (r.ok) { bridge = true; const j = await r.json(); (j.commands || []).forEach((c) => run(c, "agent")); }
+      } catch (e) {}
+      if (bridge) setTimeout(pollAgent, 1500);
+    }
+    async function reportState() {
+      if (!bridge) return;
+      try {
+        await fetch("api/state", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ now: nowPlayingTitle.textContent, next: upNextTitle.textContent, playing: isPlaying, shuffle: isShuffle, volume: Number(volumeSlider.value) }) });
+      } catch (e) {}
+    }
+    setInterval(reportState, 5000);
+    pollAgent();
+  }
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

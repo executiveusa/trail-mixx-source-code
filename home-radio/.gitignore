@@ -1,0 +1,10 @@
+# Never commit music. This repo is public.
+media/*
+!media/.gitkeep
+*.mp3
+*.m4a
+*.flac
+*.wav
+*.ogg
+.env
+azuracast-api-key.txt
